@@ -1,0 +1,13 @@
+{
+ "1": ["March of", "Orvane"], "2": ["Kingdom of", "Haldmere"], "3": ["", "Tessaro"], "4": ["Principality of", "Caldrith"],
+ "5": ["", "Wendmoor"], "6": ["", "The Thornvale March"], "8": ["Jarldom of", "Skarholt"],
+ "9": ["Signoria of", "Valombra"], "10": ["Republic of", "Montelanza"], "13": ["Grand Duchy of", "Aurenza"],
+ "14": ["Signoria of", "Marevecchia"], "17": ["Principality of", "Campobruno"],
+ "11": ["County of", "Vaudrelle"], "12": ["", "Ostremont"], "15": ["", "Gaudrin March"], "16": ["Kingdom of", "Vargholm"],
+ "18": ["League of", "Pellanthe"], "19": ["Archonate of", "Myrrhos"], "20": ["Kingdom of", "Aeltheon"],
+ "21": ["", "The Vesperine March"], "25": ["", "Lisandre"], "29": ["", "Halyssa"],
+ "23": ["Duchy of", "Mirowa"], "24": ["Principality of", "Zmeyovar"], "26": ["Grand Duchy of", "Orlavia"],
+ "27": ["Voivodeship of", "Krasnoleś"], "28": ["Hetmanate of", "Zawierz"], "30": ["Banate of", "Velestov"],
+ "31": ["Boyardom of", "Staromir"], "32": ["Voivodeship of", "Bolotnia"], "33": ["Principality of", "Zhelvane"],
+ "A": ["Duchy of", "Aubrenne"], "B": ["Duchy of", "Valmorain"], "C": ["Duchy of", "Clairmonde"]
+}
