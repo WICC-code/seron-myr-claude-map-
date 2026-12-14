@@ -1,48 +1,79 @@
 # Seron Myrr — interactive campaign globe
 
-A 3D, spinnable globe of the world of Seron Myrr, built from the original parchment map of the
-known lands. The finished page is a single self-contained HTML file with no outside dependencies.
+## Astra v24 · Close orbit
 
-- **Live page:** https://claude.ai/artifact/91R2BoMqHxvkyRvFVfqR9Z
-- **GitHub Pages:** https://wicc-code.github.io/seron-myr-claude-map-/ (published from `site/` on every push to `main`)
-- **Deployable file:** `site/index.html` (open it in a browser, or host it anywhere)
+Run `python3 -m http.server 8765 --bind 127.0.0.1` from the repository root.
+Open [the globe](http://localhost:8765/site/). Home restores the initial viewpoint.
+Use Maw or Great Scar to inspect the vortex and rift (`#maw`, `#scar`).
+Select Highlands or open `#satellite` for the twin ranges. Names, borders and clouds start hidden.
+Drag to rotate and pinch or scroll to zoom. Tap a settlement to approach it on the sphere.
 
-![Title card](assets/seron-myrr-title-card.jpg)
+WebGL 2 uses displaced geometry, moving clouds, water highlights, twin suns and
+a flight into the Stone Forest. The software renderer intersects camera rays with
+a sphere and uses the same coordinates, textures, labels and OrbitControls.
+It uses shaded relief, a stationary sky and orbital views of landmarks.
+Append `#software` to test this path. No flat mode or separate city viewer is loaded.
+The original Lyse illustration remains in the source repository.
 
-## What the globe does
+### Build and test
 
-- Spin and zoom the globe, or **Unfold map** to flatten it into a regional map.
-- Toggles: Names, Borders, Clouds, Spin, Detail. **Veil** is locked on, so the unexplored world stays hidden.
-- Labels declutter by zoom level and priority. Realms show from orbit, kingdoms at regional zoom,
-  then cities, then towns. Names fade out in deep space, where the twin suns appear.
-- Cities marked ❖ open their city map in a zoomable viewer. Only Lyse has one so far.
-- Tap **The Stone Forest** in Subu to fly down among its 3D pillars.
-
-## Repository layout
-
-| Path | Contents |
-|---|---|
-| `site/index.html` | Built page, ready to share or host |
-| `site/index.src.html` | Page source, readable and commented |
-| `site/maps/` | City maps embedded in the page (Lyse) |
-| `pipeline/` | Python scripts that generate the terrain, rivers, climate, borders and labels, and build the page |
-| `src/` | Source data: the original map (`map.jpg`) and the masks traced from it (land, lakes, rivers, borders, realms) |
-| `out/` | Generated data and textures the build reads (climate, tectonics, labels, world textures) |
-| `assets/` | Title card, climate reference sheet, numbered kingdom map, the Aurevaux city map |
-| `tools/` | Test helpers: headless screenshots and low-res test renders |
-
-## Rebuilding
-
-Run every command from the repository root. Requirements: Python 3 with `numpy`, `scipy`,
-`opencv-python`, `pillow`, `scikit-image` and `shapely`, plus `playwright` for `tools/shot.py`.
-
-Rebuild only the page, from the committed textures and data:
-
-```
-python3 pipeline/build.py site/index.src.html ""
+```sh
+python3 pipeline/build.py
+python3 pipeline/build.py --mode player
+python3 tools/check-world.py --git
+node tools/check-atlas.mjs
 ```
 
-Full regeneration, in dependency order (later steps read earlier outputs):
+The hosted entry point uses `site/globe/` and `out/three_inline.js`. When serving
+from the site root, place the latter in `out/` beneath that root. Publish only the
+runtime assets. The hosted review is private. Both standalone export modes embed
+the same veiled materials. Review visible areas before sharing.
+
+### Geography lock
+
+The reference commit is `b29edb9`. Keep the original masks, climate, borders,
+label text and coordinates, river routes and landmark records intact.
+The normal-to-height reconstruction estimates relative relief for rendering.
+It is not a survey elevation model and never drives drainage or geography.
+
+### Surface baking
+
+All runtime WebPs are committed. Use the following only when changing the artwork.
+This step needs Linux with surfaceless Mesa EGL/GLES 3, Pillow with WebP, NumPy and SciPy.
+The offline satellite pass projects the highlands study into the central region and
+uses terrain-driven textures elsewhere. The game loads only the baked materials.
+
+```sh
+python3 pipeline/relief.py
+python3 pipeline/bake.py
+python3 pipeline/build.py
+```
+
+The bake runs `pipeline/surface.glsl.js` offline, integrates slopes into a damped
+height field, and shades ridges and valleys. Six startup textures include regional
+color, packed elevation/border/water, global color, clouds, polar currents and
+a lossless material texture with the rift distance field. The 28 optional
+2048-square tiles sample a 12288-square grid. A maximum of four are held
+in the active tile cache, with one pending request. A failed tile falls back
+to the regional texture. Standalone exports embed all tiles in the HTML.
+
+The tile bake uses latitude, forest cover, elevation, original surface colors,
+river proximity and shallow ocean connectivity to estimate suitable sub-biomes.
+It does not recompute the source climate. The Scar uses samples from gen.py's
+original three polylines, including its deterministic meanders. WebGL redistributes
+triangles around the camera, exaggerates summits and depresses the rift and Maw.
+The software sphere uses shading for relief and animates the Maw with cached polar
+coordinates. Both use the same underlying height and hydrography data.
+The historical simulation commands below are separate from the material bake.
+
+## Historical simulation tools
+
+These scripts reproduce earlier world-generation experiments. They overwrite source masks,
+climates, borders and labels, so run them only in a disposable checkout. They depend on
+committed seed files, including `out/global_F.npy`. Ordinary packaging needs none of these
+steps. Dependencies include numpy, scipy, opencv-python, pillow, scikit-image and shapely.
+
+Historical generation order
 
 ```
 python3 pipeline/tectonics.py              # plates -> out/tect.npz
@@ -56,27 +87,11 @@ RIVER_BAKE=1 python3 pipeline/gen.py global
 python3 pipeline/borders3.py               # dotted kingdom borders
 python3 pipeline/sdf.py                    # crisp shore and river fields
 python3 pipeline/extras_labels.py && python3 pipeline/kingdom_labels.py && python3 pipeline/meta_extra.py
-python3 pipeline/build.py site/index.src.html ""
+python3 pipeline/relief.py && python3 pipeline/bake.py && python3 pipeline/build.py
 ```
 
 `out/three_inline.js` bundles three.js r170 into the page. To regenerate it, run
 `npm install three@0.170.0` in `./node`, then `python3 pipeline/inline_three.py`.
-
-### Where to change things
-
-- **Place names and positions:** `pipeline/extras_labels.py`, in map-pixel coordinates of `src/map.jpg`.
-- **Kingdom names and styles:** `pipeline/kingdoms.json`. Numbers match `assets/seron-myrr-kingdoms-numbered.jpg`.
-- **Extra ranges and hills:** `pipeline/topo_ranges.json`.
-- **Southern continent shape and biomes:** `pipeline/south.py`.
-- **City maps:** add the image to `site/maps/` and its entry to `citymaps` in `pipeline/meta_extra.py`.
-
-## Constraints to respect
-
-- **Size.** claude.ai artifacts cap a page at 16 MiB, and the page is about 14.7 MB now. More city maps
-  need to load as separate files, or the page needs hosting elsewhere (for example GitHub Pages, which has no such cap).
-- **iPhone texture limit.** The globe shader may use at most 16 textures, and it uses 15. Adding a 17th makes the
-  globe render blank on iOS (that happened in v12).
-- **Hidden world.** The veil hides the unexplored continents only visually; they're still in the page file.
 
 ## Version history
 
@@ -101,4 +116,9 @@ python3 pipeline/build.py site/index.src.html ""
 | v17 | Plate tectonics and climates for the unknown continents |
 | v18 | Player-facing cleanup: veil locked, version line and World Tree button removed |
 | v19 | Sturdier texture loading with on-screen diagnosis |
-| v20 | three.js built into the page so it works with ad blockers (this commit) |
+| v20 | three.js built into the page so it works with ad blockers |
+| v21 | Astra relief, regional materials, river shading, gesture fixes, hosted and offline builds |
+| v21.1 | Temporary flat fallback for browsers without WebGL |
+| v22 | Globe-only rendering, baked surface materials, displaced relief and software sphere |
+| v23 | Satellite terrain, water and Highlands camera preset |
+| v24 | Close-orbit tiles, adaptive mountain relief, sub-biomes, rift and animated Maw |

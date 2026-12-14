@@ -8,3 +8,6 @@ out/test_*
 out/tc_*
 out/tect_raw.npz
 versions/
+
+site/relief/*_height.png
+site/Seron-Myrr*.html
