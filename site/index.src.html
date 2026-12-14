@@ -103,9 +103,9 @@ setTimeout(()=>{if(window.__seronStage!=='running')retryGlobe()},25000);
   <button id="bHighlands" class="primary">Highlands</button>
   <button id="bMaw" class="primary">Maw</button>
   <button id="bScar" class="primary">Great Scar</button>
-  <button id="bLabels" class="off">Names</button>
-  <button id="bBorders" class="off">Borders</button>
-  <button id="bClouds" class="off">Clouds</button>
+  <button id="bLabels" class="on">Names</button>
+  <button id="bBorders" class="on">Borders</button>
+  <button id="bClouds" class="on">Clouds</button>
   <button id="bVeil" class="on locked" disabled aria-disabled="true" title="Unexplored lands stay hidden for now">Veil</button>
   <button id="bSpin" class="on">Spin</button>
   <button id="bDetail" class="on">Relief</button>
@@ -508,7 +508,7 @@ const U = {
   uC: { value: C }, uE: { value: E }, uN: { value: N },
   uL: { value: new THREE.Vector3(0, 0, 1) }, uCam: { value: camera.position },
   uR: { value: META.R },
-  uVeil: { value: 1 }, uBorders: { value: 0 }, uClouds: { value: 0 }, uTime: { value: 0 }, uCloudRot: { value: 0 },
+  uVeil: { value: 1 }, uBorders: { value: 1 }, uClouds: { value: 1 }, uTime: { value: 0 }, uCloudRot: { value: 0 },
   uMaw: { value: new THREE.Vector3(...META.maw) }, uVolc: { value: new THREE.Vector3(...META.volcano) }, uLift: { value: 0 }, uDebug: { value: +(location.hash.match(/dbg(\d)/)||[0,0])[1] },
   pageIds:{value:new Float32Array([-1,-1,-1,-1])}, tPage0:{value:null},tPage1:{value:null},tPage2:{value:null},tPage3:{value:null},
   tMicro:{value:null},tCurrent:{value:null},tWorld:{value:null}, tSurface:{value:null}, tLands:{value:null}, tCl:{value:null}, uDetail:{value:1}
@@ -785,7 +785,7 @@ const labels = META.labels.map(l => {
   const pr = (PRIO[l.k] || 40) + (l.a ? Math.min(9, l.a / 9000) : 0);
   return { name: l.n.split('|')[0], p, fl: new THREE.Vector2(tx / s * c, ty / s * c), el, k: l.k, w0: 0, h0: 0, a: 0, pr, pt: ['city', 'capital', 'town', 'peak'].includes(l.k) };
 });
-let showLabels = false;
+let showLabels = true;
 function measureLabels() {
   for (const l of labels) { l.el.style.fontSize = SIZE[l.k] + 'px'; l.el.style.opacity = 0; l.w0 = l.el.offsetWidth / SIZE[l.k]; l.h0 = l.el.offsetHeight / SIZE[l.k]; }
 }
@@ -852,7 +852,7 @@ function updateLabels(W, H) {
 const $ = id => document.getElementById(id);
 function toggle(btn, fn) { btn.addEventListener('click', () => { const on = !btn.classList.contains('on'); btn.classList.toggle('on', on); btn.classList.toggle('off', !on); fn(on); }); }
 toggle($('bLabels'), on => showLabels = on);
-const targ = { veil: 1, borders: 0, clouds: 0, detail: 1 };
+const targ = { veil: 1, borders: 1, clouds: 1, detail: 1 };
 toggle($('bBorders'), on => targ.borders = on ? 1 : 0);
 toggle($('bClouds'), on => targ.clouds = on ? 1 : 0);
 toggle($('bDetail'), on => targ.detail = on ? 1 : 0);
