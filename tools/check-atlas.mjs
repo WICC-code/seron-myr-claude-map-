@@ -38,7 +38,7 @@ const context=vm.createContext({
   retryGlobe(){},requestAnimationFrame(){},assert,existsSync,Event,
   fakeRenderer:{setPixelRatio(){},setSize(){},setClearColor(){},render(scene,camera){camera.updateMatrixWorld();}}
 });
-if(page.includes('<script src="../out/three_inline.js">'))
+if(page.includes('<script src="three.js">'))
   vm.runInContext(read('out/three_inline.js'),context);
 new vm.Script(moduleCode);
 vm.runInContext(moduleCode.slice(0,moduleCode.lastIndexOf('(async () => {'))
@@ -63,5 +63,8 @@ $('bBack').click();finish();assert.equal(mode,'globe');
 labels.find(l=>l.name==='Lyse').el.click();finish();
 assert.equal(mode,'globe');
 assert(Math.abs(camera.position.length()-1.12)<.001);
-console.log('Globe assets, home, Stone Forest and Lyse passed');
+assert(document.getElementById('viewer').classList.contains('open'));
+assert.equal(CITY_MAPS.Lyse,'maps/lyse.jpg');
+assert(existsSync('site/maps/lyse.jpg'));
+console.log('Globe assets, home, Stone Forest, and Lyse city map passed');
 `,context);

@@ -19,6 +19,17 @@
   .lb.kingdom { font-family:'Cinzel',serif; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:#f0e0bb; line-height:1.05; }
   .lb .style { font-family:'Cormorant Garamond',serif; font-style:italic; font-weight:600; text-transform:none; letter-spacing:.04em; font-size:.78em; color:#e3d2a8; }
   .lb.tap { cursor:pointer; }
+  .lb.has-map { text-decoration:underline dotted rgba(245,215,140,.85); text-underline-offset:3px; }
+  .lb.has-map::after { content:' ❖'; font-size:.75em; color:#f2cf7a; }
+  #viewer { position:fixed; inset:0; z-index:20; background:rgba(8,8,10,.97); display:none; overflow:hidden; touch-action:none; }
+  #viewer.open { display:block; }
+  #vImg { position:absolute; left:0; top:0; transform-origin:0 0; user-select:none; -webkit-user-drag:none; max-width:none; }
+  #vBar { position:absolute; left:0; right:0; top:0; display:flex; align-items:center; justify-content:space-between;
+    padding:max(12px,env(safe-area-inset-top)) 16px 10px; background:linear-gradient(rgba(8,8,10,.92),rgba(8,8,10,0)); pointer-events:none; }
+  #vTitle { font-family:'Cinzel',serif; letter-spacing:.2em; text-transform:uppercase; color:#f1dfb4; font-size:15px; }
+  #vClose { pointer-events:auto; font-family:'Cinzel',serif; font-size:12px; letter-spacing:.12em; color:#f3e6c8; background:rgba(20,16,10,.7);
+    border:1px solid rgba(201,164,92,.6); border-radius:999px; padding:8px 14px; cursor:pointer; }
+  #vHint { position:absolute; bottom:max(14px,env(safe-area-inset-bottom)); left:0; right:0; text-align:center; font-style:italic; font-size:13px; color:rgba(240,225,190,.55); pointer-events:none; }
   .lb .sub { font-family:'Cormorant Garamond',serif; font-style:italic; font-weight:600; text-transform:none; letter-spacing:.03em; font-size:.82em; color:#e6d6b0; }
   .lb.realm { font-family:'Cinzel',serif; font-weight:600; letter-spacing:.18em; text-transform:uppercase; color:#f6e7c1; }
   .lb.region { font-family:'Cinzel',serif; font-weight:400; letter-spacing:.14em; text-transform:uppercase; color:#ead7ae; }
@@ -82,14 +93,15 @@ setTimeout(()=>{if(window.__seronStage!=='running')retryGlobe()},25000);
   <button id="bLabels" class="off">Names</button>
   <button id="bBorders" class="off">Borders</button>
   <button id="bClouds" class="off">Clouds</button>
-
+  <button id="bVeil" class="on locked" disabled aria-disabled="true" title="Unexplored lands stay hidden for now">Veil</button>
   <button id="bSpin" class="on">Spin</button>
   <button id="bDetail" class="on">Relief</button>
   <button id="bBack">Back to globe</button>
 </div>
 <div id="load"><div class="t">SERON MYRR</div><div class="bar"><i id="lbar"></i></div><div class="s" id="lmsg">charting the world…</div></div>
 <div id="err"></div>
-<script src="../out/three_inline.js"></script>
+<div id="viewer"><img id="vImg" alt=""><div id="vBar"><span id="vTitle"></span><button id="vClose">Close</button></div><div id="vHint">pinch or scroll to zoom · drag to move · double-tap</div></div>
+<script src="three.js"></script>
 <script type="module">
 
 const errEl = document.getElementById('err');
@@ -968,6 +980,41 @@ function flyWonder(key) {
 }
 $('bBack').addEventListener('click', () => flyWonder(null));
 
+// ---------- city maps ----------
+const CITY_MAPS = {"Lyse": "maps/lyse.jpg"};
+const viewer = document.getElementById('viewer'), vImg = document.getElementById('vImg'), vTitle = document.getElementById('vTitle');
+let vs = { s: 1, x: 0, y: 0 };
+function vApply() { vImg.style.transform = `translate(${vs.x}px,${vs.y}px) scale(${vs.s})`; }
+function vFit() {
+  const r = viewer.getBoundingClientRect(), iw = vImg.naturalWidth || 1536, ih = vImg.naturalHeight || 2048;
+  vs.s = Math.min(r.width / iw, (r.height - 10) / ih); vs.x = (r.width - iw * vs.s) / 2; vs.y = (r.height - ih * vs.s) / 2; vApply();
+}
+function openCity(name) {
+  const src = CITY_MAPS[name]; if (!src) return;
+  vTitle.textContent = name; vImg.onload = vFit; vImg.src = src;
+  viewer.classList.add('open'); controls.enabled = false;
+}
+document.getElementById('vClose').addEventListener('click', () => { viewer.classList.remove('open'); controls.enabled = true; });
+{
+  const pts = new Map(); let last = null;
+  const zoomAt = (cx, cy, f) => { const ns = Math.min(Math.max(vs.s * f, 0.15), 6); f = ns / vs.s; vs.x = cx - (cx - vs.x) * f; vs.y = cy - (cy - vs.y) * f; vs.s = ns; vApply(); };
+  viewer.addEventListener('pointerdown', e => { if (e.target.id === 'vClose') return; viewer.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); last = null; });
+  viewer.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    const p0 = pts.get(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 1) { vs.x += e.clientX - p0.x; vs.y += e.clientY - p0.y; vApply(); }
+    else if (pts.size === 2) {
+      const [a, b] = [...pts.values()], dd = Math.hypot(a.x - b.x, a.y - b.y), cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
+      if (last) { zoomAt(cx, cy, dd / last.d); vs.x += cx - last.cx; vs.y += cy - last.cy; vApply(); }
+      last = { d: dd, cx, cy };
+    }
+  });
+  const up = e => { pts.delete(e.pointerId); last = null; };
+  viewer.addEventListener('pointerup', up); viewer.addEventListener('pointercancel', up);
+  viewer.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+  let lastTap = 0;
+  viewer.addEventListener('pointerup', e => { const t = performance.now(); if (t - lastTap < 300) zoomAt(e.clientX, e.clientY, vs.s < 1 ? 2.2 : 0.5); lastTap = t; });
+}
 // Stay in orbit when focusing a settlement. No planar view is loaded.
 for (const l of labels) {
   if(l.name!=='The Maw' && !['capital','city','town','minor','peak'].includes(l.k))continue;
@@ -980,9 +1027,10 @@ for (const l of labels) {
     tween(900,k=>{
       const a=ease(k);
       camera.position.lerpVectors(from,l.p,a).normalize().multiplyScalar(dist*(1-a)+1.12*a);
-    });
+    },()=>{if(CITY_MAPS[l.name])openCity(l.name)});
   };
-  l.el.classList.add('tap');l.el.addEventListener('click',l.click);
+  if(CITY_MAPS[l.name])l.el.classList.add('has-map');
+  l.el.classList.add('tap');l.el.addEventListener('click',e=>{e.stopPropagation();l.click()});
 }
 // ---------- loop ----------
 function resize() {

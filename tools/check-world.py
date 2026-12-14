@@ -29,9 +29,10 @@ for name,size in sizes.items():
         assert tex.size == size
         tex.verify()
 html=(root/'site/index.html').read_text(encoding='utf8')
-for token in ['#flat','unfold map','id="paper"','id="viewer"','atlas.jpg']:
+for token in ['#flat','unfold map','id="paper"','atlas.jpg']:
     assert token not in html.lower()
-print('Globe-only runtime and four material dimensions passed')
+assert 'maps/lyse.jpg' in html and 'id="bVeil" class="on locked" disabled' in html
+print('Globe runtime, Lyse city map, locked Veil and four material dimensions passed')
 # The packed elevation, border and water fields must survive material changes.
 assert hashlib.sha256((root/'site/globe/surface.webp').read_bytes()).hexdigest() == '777e390fd772768f2d8401ed610084c385ffd549b75a4e8a0cdb67433fb57e2a'
 

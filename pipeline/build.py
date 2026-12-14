@@ -17,9 +17,14 @@ def build(src,mode,version=''):
             raise FileNotFoundError(asset)
         urls[name]=('globe/'+name if mode=='hosted' else
                     'data:image/webp;base64,'+base64.b64encode(asset.read_bytes()).decode())
+    maps={nm:('maps/'+fn if mode=='hosted' else
+              'data:image/jpeg;base64,'+base64.b64encode((SITE/'maps'/fn).read_bytes()).decode())
+          for nm,fn in meta.get('citymaps',{}).items()}
+    page=page.replace('__CITYMAPS__',json.dumps(maps))
     if mode=='hosted':
+        (SITE/'three.js').write_bytes((OUT/'three_inline.js').read_bytes())
         page=page.replace('<script type="module">\n__THREE_INLINE__',
-                          '<script src="../out/three_inline.js"></script>\n<script type="module">')
+                          '<script src="three.js"></script>\n<script type="module">')
     else:
         page=page.replace('__THREE_INLINE__',(OUT/'three_inline.js').read_text(encoding='utf8'))
     return page.replace('__META__',json.dumps(meta,separators=(',',':'))).replace('__TEX__',json.dumps(urls))

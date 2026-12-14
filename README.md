@@ -24,9 +24,9 @@ python3 tools/check-world.py --git
 node tools/check-atlas.mjs
 ```
 
-The hosted entry point uses `site/globe/` and `out/three_inline.js`. When serving
-from the site root, place the latter in `out/` beneath that root. Publish only the
-runtime assets. The hosted review is private. Both standalone export modes embed
+The hosted entry point uses `site/globe/`, `site/maps/` and `site/three.js` (a copy of
+`out/three_inline.js` written by the build), so the `site/` folder can be served on its
+own. GitHub Pages publishes it from `.github/workflows/pages.yml`. Both standalone export modes embed
 the same veiled materials. Review visible areas before sharing.
 
 ### Geography lock
