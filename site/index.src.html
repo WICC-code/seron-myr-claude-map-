@@ -84,7 +84,9 @@
     msg.innerHTML = why + (errs.length ? '<br><span style="opacity:.6;font-size:12px">' + errs.slice(-3).join(' · ') + '</span>' : '');
     msg.style.maxWidth = '420px'; msg.style.textAlign = 'center'; msg.style.lineHeight = '1.4';
   }
-  setTimeout(check, 30000); setTimeout(check, 60000);
+  // judge only once the whole page has arrived: on mobile data the download itself can take a while
+  function arm() { setTimeout(check, 20000); setTimeout(check, 45000); }
+  if (document.readyState === 'complete') arm(); else window.addEventListener('load', arm);
 })();
 </script>
 
