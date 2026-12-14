@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+node/
+site/tex/
+out/shot*.png
+out/log_*.txt
+out/test_*
+out/tc_*
+out/tect_raw.npz
+versions/
