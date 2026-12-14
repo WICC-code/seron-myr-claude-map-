@@ -5,7 +5,7 @@
 Run `python3 -m http.server 8765 --bind 127.0.0.1` from the repository root.
 Open [the globe](http://localhost:8765/site/). Home restores the initial viewpoint.
 Use Maw or Great Scar to inspect the vortex and rift (`#maw`, `#scar`).
-Select Highlands or open `#satellite` for the twin ranges. Names, borders and clouds start hidden.
+Select Highlands or open `#satellite` for the twin ranges. Names, borders, clouds and relief all start switched on.
 Drag to rotate and pinch or scroll to zoom. Tap a settlement to approach it on the sphere.
 
 WebGL 2 uses displaced geometry, moving clouds, water highlights, twin suns and
