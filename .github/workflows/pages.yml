@@ -23,8 +23,8 @@ jobs:
       - name: Keep only the files the page needs
         run: |
           mkdir -p public
-          cp site/index.html public/
-          cp -r site/maps public/maps
+          cp site/index.html site/three.js public/
+          cp -r site/maps site/globe public/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

@@ -14,10 +14,7 @@ land = np.load('src/land.npy') & ~np.load('src/lake_v9.npy')
 river = np.load('src/river_v9.npy')
 old = np.load('src/realm_old.npy')
 
-sys.path.insert(0, '.')
-import importlib.util
-spec = importlib.util.spec_from_file_location('b2', 'borders2.py'); b2 = importlib.util.module_from_spec(spec); spec.loader.exec_module(b2)
-REALMS = b2.REALMS
+from borders2 import REALMS
 import gen  # for the mountain field
 mtn = gen.mtn[gen.PAD:gen.PAD + H0, gen.PAD:gen.PAD + W0]
 

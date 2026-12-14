@@ -9,7 +9,8 @@ W0, H0 = gen.W0, gen.H0
 S = 2                        # map px per hydro cell
 XMAX = 2960
 Wg, Hg = XMAX // S, H0 // S
-CITIES = [(t[2], t[3]) for t in [eval(l.strip().rstrip(',')) for l in open('extras_labels.py').read().split('labels = [')[1].split(']\n')[0].splitlines() if l.strip().startswith('(')] if t[1] in ('city', 'capital', 'town')]
+from places import labels
+CITIES = [(x, y) for _, kind, x, y in labels if kind in ('city', 'capital', 'town')]
 
 jj, ii = np.meshgrid(np.arange(Wg), np.arange(Hg))
 _mx = ((jj + .5) * S).astype(np.float32); _my = ((ii + .5) * S).astype(np.float32)

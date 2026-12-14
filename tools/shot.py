@@ -6,7 +6,7 @@ async def main():
     w=int(sys.argv[1]) if len(sys.argv)>1 else 1280; h=int(sys.argv[2]) if len(sys.argv)>2 else 800
     actions=sys.argv[3] if len(sys.argv)>3 else ''
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
+        b=await p.chromium.launch(executable_path=os.environ.get('CHROME_BIN'),args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
         pg=await b.new_page(viewport={'width':w,'height':h})
         logs=[]
         pg.on('console',lambda m: logs.append(m.text))
@@ -20,7 +20,7 @@ async def main():
             elif 'fonts.g' in u: await r.abort()
             else: await r.continue_()
         await pg.route('**/*',route)
-        await pg.goto('http://localhost:8765/index.html'+(os.environ.get('HASH','')))
+        await pg.goto('http://localhost:8765/site/index.html'+(os.environ.get('HASH','')))
         await pg.wait_for_timeout(9000)
         for i,a in enumerate([x for x in actions.split(',') if x]):
             if a.startswith('click:'):

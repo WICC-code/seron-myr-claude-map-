@@ -7,7 +7,8 @@ info = dict((int(i), n) for i, n in json.load(open('out/realm_info.json')))
 nums = {int(v): k for k, v in json.load(open('out/kingdom_numbers.json')).items()}
 for rid, nm in info.items():
     if nm.startswith('Lyrandor duchy'): nums[rid] = 'ABC'[int(nm[-1]) - 1]
-K = json.load(open('kingdoms.json'))
+from pathlib import Path
+K = json.loads(Path(__file__).with_name('kingdoms.json').read_text(encoding='utf-8'))
 meta = json.load(open('out/meta.json'))
 meta['labels'] = [l for l in meta['labels'] if l['k'] != 'kingdom']
 for rid, key in nums.items():

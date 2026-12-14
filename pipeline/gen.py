@@ -54,7 +54,9 @@ ranges = [
     ([(1030, 1275)], 1.0, 30),
     ([(560, 1370), (640, 1390)], 0.5, 40),
 ]
-TOPO = json.load(open('topo_ranges.json')) if os.path.exists('topo_ranges.json') and os.environ.get('TOPO', '1') == '1' else {'ranges': [], 'hills': []}
+from pathlib import Path
+TOPO = (json.loads(Path(__file__).with_name('topo_ranges.json').read_text())
+        if os.environ.get('TOPO', '1') == '1' else {'ranges': [], 'hills': []})
 ranges = ranges + [(pts, a, w) for pts, a, w in TOPO['ranges']]
 # v12: the great eastern wall beyond Pojhyz
 EAST_RANGE = [(2700, -150), (2690, 60), (2730, 260), (2705, 470), (2760, 660), (2735, 860), (2790, 1060), (2770, 1260), (2830, 1470), (2860, 1700)]
