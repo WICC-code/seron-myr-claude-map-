@@ -4,6 +4,7 @@ A 3D, spinnable globe of the world of Seron Myrr, built from the original parchm
 known lands. The finished page is a single self-contained HTML file with no outside dependencies.
 
 - **Live page:** https://claude.ai/artifact/91R2BoMqHxvkyRvFVfqR9Z
+- **GitHub Pages:** https://wicc-code.github.io/seron-myr-claude-map-/ (published from `site/` on every push to `main`)
 - **Deployable file:** `site/index.html` (open it in a browser, or host it anywhere)
 
 ![Title card](assets/seron-myrr-title-card.jpg)
