@@ -85,6 +85,9 @@ def render(mode):
 color=render(0)
 field=render(1)
 coverage=render(2)
+if os.environ.get('RELIEF_WORK'):
+    np.savez(os.environ['RELIEF_WORK']+'/bake_in.npz',color=color,field=field,coverage=coverage)
+    raise SystemExit('raw layers saved')
 from PIL import ImageFilter
 from pathlib import Path
 target=Path('site/globe')

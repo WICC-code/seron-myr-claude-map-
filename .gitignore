@@ -11,3 +11,5 @@ versions/
 
 site/relief/*_height.png
 site/Seron-Myrr*.html
+
+__pycache__/

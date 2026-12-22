@@ -1,5 +1,5 @@
 """Package the same globe for private hosting or a standalone browser."""
-import argparse, ast, base64, json, re
+import argparse, ast, base64, hashlib, json, re
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 SITE=ROOT/'site'
@@ -15,7 +15,7 @@ def build(src,mode,version=''):
         asset=SITE/'globe'/name
         if not asset.is_file():
             raise FileNotFoundError(asset)
-        urls[name]=('globe/'+name if mode=='hosted' else
+        urls[name]=('globe/'+name+'?'+hashlib.md5(asset.read_bytes()).hexdigest()[:8] if mode=='hosted' else
                     'data:image/webp;base64,'+base64.b64encode(asset.read_bytes()).decode())
     maps={nm:('maps/'+fn if mode=='hosted' else
               'data:image/jpeg;base64,'+base64.b64encode((SITE/'maps'/fn).read_bytes()).decode())

@@ -236,7 +236,7 @@ function softwareGlobe(canvas) {
           const weight=Math.min(1,edge/.055);
           const borders=Math.min(1,fields[h+1]/175)*borderK;
           const slope=edge>.002?(fields[h+4]-fields[h-4]+fields[h+8192]-fields[h-8192])/255:0;
-          const relief=1+(fields[h]/2600+Math.min(.37,Math.max(-.38,slope*.83)))*U.uDetail.value;
+          const relief=1+(fields[h]/2600+Math.min(.37,Math.max(-.38,slope*.35)))*U.uDetail.value;
           const dx=u*3072%1,dy=v*3072%1;
           const smooth=!fast && distance<2.5 && edge>.001;
           let lr=smooth?channel(lands,p,dx,dy):lands[p];
@@ -378,9 +378,10 @@ const vert = /* glsl */`
      vP=normalize(((1.-f*f)*vP+2.*f*(1.+f*z)*axis)/(1.+2.*f*z+f*f));
    }
    vec2 uv=localUV(vP);
-   float h=textureLod(tSurface,uv,smoothstep(1.24,2.5,length(uCam))*1.5).r*edgeWeight(uv);
-   float massif=smoothstep(.08,.59,h);
-   float summit=pow(h,1.37)*.034+massif*.004;
+   // Red holds sqrt(km / 6.5). Ground rises in proportion to its true height.
+   float h=textureLod(tSurface,uv,.3+smoothstep(1.24,2.5,length(uCam))*2.1).r;
+   h*=h*6.5*edgeWeight(uv);
+   float summit=.0085*h/(1.+.09*h);
    float radius=length(vP-uMaw)*3800.;
    float funnel=.012*exp(-radius*.047)+.0025*(1.-smoothstep(0.,133.,radius));
    float wall=canyon(uv);
@@ -420,9 +421,11 @@ const frag = /* glsl */`
    vec3 n=normalize(mix(p,g,.45*uDetail*surface.r));
    // Relief also affects local light below the mesh spacing.
    vec2 du=vec2(1./2048.,0.);
-   vec2 grad=vec2(texture(tSurface,uv+du).r-texture(tSurface,uv-du).r,
-                  texture(tSurface,uv+du.yx).r-texture(tSurface,uv-du.yx).r);
-   n=normalize(n+(uN*grad.y-uE*grad.x)*w*uDetail*2.45);
+   vec4 q4=vec4(texture(tSurface,uv+du).r,texture(tSurface,uv-du).r,
+                texture(tSurface,uv+du.yx).r,texture(tSurface,uv-du.yx).r);
+   q4*=q4*6.5;
+   vec2 grad=q4.xz-q4.yw;
+   n=normalize(n+(uN*grad.y-uE*grad.x)*w*uDetail*.30);
    float day=dot(L,n);
    float cloud=texture(tCl,eq+vec2(uCloudRot/6.2831853-.002,.003)).r*uClouds;
    vec3 col=base*(.64+.48*day)*(1.-cloud*.32);
@@ -434,7 +437,7 @@ const frag = /* glsl */`
      vec2 micro=texture(tMicro,uv*vec2(39.,78.)).rg-.5;
      float canopy=smoothstep(.01,.09,base.g-base.r)*(1.-smoothstep(.33,.54,base.g));
      float fold=texture(tMicro,uv.yx*vec2(23.,46.)).g-.5;
-     float gravel=mix(micro.g*.49,micro.r*.71,canopy)+fold*.31;
+     float gravel=mix(micro.g*.40,micro.r*.71,canopy)+fold*.22;
      float wall=canyon(uv)+micro.g*.076;
      float talus=1.-smoothstep(.3,.75,wall);
      vec3 cliff=mix(vec3(.025,.019,.028),vec3(.48,.34,.23),smoothstep(.04,.26,wall));
@@ -556,7 +559,8 @@ function requestDetail(now){
   }).catch(()=>failed.set(id,performance.now()+30000)).finally(()=>pending=false);
 }
 
-const geo = new THREE.SphereGeometry(1, gpu ? 768 : 32, gpu ? 384 : 16);
+const MESH = matchMedia('(pointer: coarse)').matches ? 768 : 1152;
+const geo = new THREE.SphereGeometry(1, gpu ? MESH : 32, gpu ? MESH/2 : 16);
 const planetMat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: vert, fragmentShader: frag });
 const planet = new THREE.Mesh(geo, planetMat);
 scene.add(planet);
