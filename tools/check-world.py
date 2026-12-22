@@ -33,8 +33,12 @@ for token in ['#flat','unfold map','id="paper"','atlas.jpg']:
     assert token not in html.lower()
 assert 'maps/lyse.jpg' in html and 'id="bVeil" class="on locked" disabled' in html
 print('Globe runtime, Lyse city map, locked Veil and four material dimensions passed')
-# The packed elevation, border and water fields must survive material changes.
-assert hashlib.sha256((root/'site/globe/surface.webp').read_bytes()).hexdigest() == '777e390fd772768f2d8401ed610084c385ffd549b75a4e8a0cdb67433fb57e2a'
+# Borders and water must survive any change to the elevation or materials.
+import numpy as np
+with Image.open(root/'site/globe/surface.webp') as tex:
+    fields=np.array(tex.convert('RGB'))
+assert hashlib.sha256(fields[...,1:].tobytes()).hexdigest() == '2fd095cfca9c254491a5594cb027575e806036f6615f7dce7d84af5f086571b9'
+assert len(np.unique(fields[...,0])) > 200
 
 globe=root/'site/globe'
 ids=json.loads((globe/'detail/index.json').read_text())
@@ -43,5 +47,5 @@ for name,size in [('current',(1024,512)),('micro',(1024,512))]+[(f'detail/{i}',(
     with Image.open(globe/f'{name}.webp') as tex:
         assert tex.size==size
         tex.load()
-    assert f'globe/{name}.webp' in html
+    assert f'globe/{name}.webp?' in html
 print('All 28 detail tiles, shared materials and packed geography passed')

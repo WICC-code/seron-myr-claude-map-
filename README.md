@@ -33,12 +33,24 @@ the same veiled materials. Review visible areas before sharing.
 
 The reference commit is `b29edb9`. Keep the original masks, climate, borders,
 label text and coordinates, river routes and landmark records intact.
-The normal-to-height reconstruction estimates relative relief for rendering.
-It is not a survey elevation model and never drives drainage or geography.
+
+### Elevation
+
+Heights are the world generator's own, in kilometres (`gen.compute`), then shaped by a
+landscape-evolution pass: rain drains to the existing rivers, lakes and seas and cuts
+valleys and spurs into the ranges. Coasts, rivers, borders and climate do not move, and
+nothing under the veil is raised. `surface.webp` red holds `255*sqrt(km/6.5)`.
+
+```sh
+mkdir -p /tmp/relief
+RELIEF_WORK=/tmp/relief python3 pipeline/bake.py   # raw layers only
+python3 pipeline/build_relief.py                   # about ten minutes, needs gcc
+python3 pipeline/build.py
+```
 
 ### Surface baking
 
-All runtime WebPs are committed. Use the following only when changing the artwork.
+All runtime WebPs are committed. This is the older v24 bake; running it writes the old relief back.
 This step needs Linux with surfaceless Mesa EGL/GLES 3, Pillow with WebP, NumPy and SciPy.
 The offline satellite pass projects the highlands study into the central region and
 uses terrain-driven textures elsewhere. The game loads only the baked materials.

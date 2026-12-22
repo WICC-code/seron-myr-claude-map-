@@ -35,7 +35,7 @@ const document = Object.assign(new EventTarget(),{
 const context=vm.createContext({
   document, window:Object.assign(new EventTarget(),{innerWidth:390,innerHeight:844}),
   location:{hash:''},performance,console,matchMedia:()=>({matches:true}),
-  retryGlobe(){},requestAnimationFrame(){},assert,existsSync,Event,
+  retryGlobe(){},requestAnimationFrame(){},assert,existsSync:p=>existsSync(p.split('?')[0]),Event,
   fakeRenderer:{setPixelRatio(){},setSize(){},setClearColor(){},render(scene,camera){camera.updateMatrixWorld();}}
 });
 if(page.includes('<script src="three.js">'))

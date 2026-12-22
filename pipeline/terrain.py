@@ -7,9 +7,10 @@ from scipy import ndimage as nd
 from PIL import Image, ImageDraw
 from satellite import ramp,mix
 
-def tiles(target,coverage,h):
-    src=Image.open(target/'lands.webp').convert('RGB')
-    lo=src.copy()
+def tiles(target,coverage,h,unlit,shade,old):
+    """unlit: 3072 land colour, shade: 6144 baked sun and sky, old: 3072 atlas
+    that still supplies the veil. Light comes from the terrain itself."""
+    lo=Image.fromarray(old.astype('uint8'))
     out=target/'detail'
     out.mkdir(exist_ok=True)
     # Coordinates sampled from gen.py's original _meander at its original seeds.
@@ -66,8 +67,8 @@ def tiles(target,coverage,h):
             heath=cold*(1-forestK)*vegetation
             cover=n(2.3,u,v)
             cy,cx=np.gradient(cover)
-            rgb=mix(rgb,[25,59,55],fir*(.52+.19*mid))
-            rgb=mix(rgb,[153,130,89],heath*ramp(-.6,.65,mid+big*.75)*.65)
+            rgb=mix(rgb,[25,59,55],fir*(.24+.12*mid))
+            rgb=mix(rgb,[153,130,89],heath*ramp(-.6,.65,mid+big*.75)*.28)
             # Reeds and pools in low floodplains, dark flooded stands in warm forests.
             flood=np.exp(-sample(bank)/7)
             dawn=np.exp(-((x-905)/47)**2-((y-1268)/32)**2)
@@ -85,11 +86,14 @@ def tiles(target,coverage,h):
             rgb=mix(rgb,[32,157,153],coral*chain*.86)
             rgb=mix(rgb,[182,218,182],coral*ramp(.71,1.02,ridge+mid*.3)*.85)
             # Fluted rock, needles, rolling lowlands and windward dune faces.
+            def lamp(c):
+                return nd.map_coordinates(shade[:,:,c],np.broadcast_arrays(Y*.5-.5,X*.5-.5),order=1,mode='nearest',output=np.float32)
+            S=np.stack([lamp(c) for c in range(3)],2)
             rockLight=np.clip((dx+dy)*1.65+.18*ridge,-.68,.64)
-            light=rockLight*(.28+.65*mountain)+.06*fine
+            light=rockLight*(.07+.17*mountain)+.05*fine
             light+=forestK*(.23*(cy+cx)+.085*cover)*(1-mountain)
             light+=dry*np.sin(.63*u+.22*v+ridge)*.095
-            rgb*=np.clip(1+light*land,.32,1.68)[...,None]
+            rgb*=np.clip(1+light*land,.32,1.68)[...,None]*(1+(S-1)*land[...,None])
             # Gravel point bars, deep running water and steep broken rapids.
             bed=ramp(.07,.48,s)
             rgb=mix(rgb,[181,162,115],bed*(1-ramp(.48,.81,s))*.70)
@@ -108,15 +112,16 @@ def tiles(target,coverage,h):
                 rgb=mix(rgb,walls,cliff)
                 rgb=mix(rgb,[222,163,89],np.exp(-((t-12)/2)**2)*.57)
                 rgb=mix(rgb,[10,6,12],1-ramp(3,10,t))
-            base=np.stack([sample(a) for a in srcArray],2)
+            base=np.stack([sample(a) for a in oldArray],2)
             parts.append(np.clip(mix(base,rgb,ground)[4:-4,4:-4],0,255).astype('uint8'))
         tile=Image.fromarray(np.concatenate(parts))
         tile.save(out/f'{i}.webp',quality=80,method=4)
         return i,tile.resize((512,512),Image.Resampling.LANCZOS)
-    srcArray=np.asarray(src).transpose(2,0,1)
+    srcArray=unlit.transpose(2,0,1)
+    oldArray=old.transpose(2,0,1)
     high=nd.maximum_filter(h,9)
     ids=[]
-    with ThreadPool(4) as pool:
+    with ThreadPool(2) as pool:
         for entry in pool.imap_unordered(render,[15,14,13]+[a for a in range(36) if a not in (15,14,13)]):
             if entry:
                 i,patch=entry
@@ -124,7 +129,7 @@ def tiles(target,coverage,h):
                 ids.append(i)
                 print('tile',i,flush=True)
     (out/'index.json').write_text(json.dumps(sorted(ids)))
-    lo.save(target/'lands.webp',quality=83,method=5)
+    lo.save(target/'lands.webp',quality=84,method=5)
 
 def micro(target):
     """Shared repeating canopy and scree, with a local rift distance field in blue."""
