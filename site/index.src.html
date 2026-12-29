@@ -50,6 +50,8 @@
   .lb.water { font-family:'Cormorant Garamond',serif; font-style:italic; font-weight:600; color:#cfe6f3; letter-spacing:.08em; }
   .lb.capital { font-family:'Cinzel',serif; font-weight:700; color:#fff1cc; letter-spacing:.06em; }
   .lb.capital::before { content:'✦'; margin-right:.3em; color:#f5cf6a; font-size:1.05em; }
+  .lb.site { font-family:'Cormorant Garamond',serif; font-style:italic; font-weight:600; color:#dff0d8; letter-spacing:.03em; }
+  .lb.site::before { content:'❧'; margin-right:.3em; color:#a9d49a; font-style:normal; }
   .lb.town { font-family:'Cormorant Garamond',serif; font-weight:600; color:#f1e6cc; letter-spacing:.03em; }
   .lb.town::before { content:''; display:inline-block; width:.32em; height:.32em; margin-right:.32em; vertical-align:.15em; border-radius:50%; background:#efe2c0; border:1px solid #2a1a0c; }
   .lb.city, .lb.peak { font-family:'Cormorant Garamond',serif; font-weight:600; color:#fff4da; letter-spacing:.04em; }
@@ -768,10 +770,23 @@ function updateSuns(t) {
   [sunGlow, sunRays, dwarfCorona, dwarfDisc].forEach(o => o.material.opacity = k);
   dwarfCorona.material.opacity = k * (0.85 + 0.15 * Math.sin(t * 0.7));
 }
+// ---------- Meini'r Ffin, the line of wardstones ----------
+if (gpu && META.wardstones) {
+  const g = new THREE.CylinderGeometry(.0002, .00042, .008, 5), q = new THREE.Object3D(), up = new THREE.Vector3(0, 1, 0);
+  const stones = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: 0xc9cdbd }), META.wardstones.length);
+  META.wardstones.forEach(([la, lo], i) => {
+    la *= D2R; lo *= D2R;
+    q.position.set(Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo));
+    q.quaternion.setFromUnitVectors(up, q.position); q.position.multiplyScalar(1.0035);
+    q.updateMatrix(); stones.setMatrixAt(i, q.matrix);
+  });
+  scene.add(stones);
+}
+
 // ---------- labels ----------
 const labelBox = document.getElementById('labels');
-const SIZE = { realm: 15, region: 12, minor: 13, water: 14, city: 13, peak: 13, capital: 13.5, town: 11.5, kingdom: 12 };
-const PRIO = { realm: 100, capital: 90, region: 80, water: 72, kingdom: 60, peak: 55, city: 50, minor: 40, town: 30 };
+const SIZE = { realm: 15, region: 12, minor: 13, water: 14, city: 13, peak: 13, capital: 13.5, town: 11.5, site: 11.5, kingdom: 12 };
+const PRIO = { realm: 100, capital: 90, region: 80, water: 72, kingdom: 60, peak: 55, city: 50, minor: 40, town: 30, site: 20 };
 const labels = META.labels.map(l => {
   const la = l.lat * D2R, lo = l.lon * D2R;
   const p = new THREE.Vector3(Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo));
@@ -787,7 +802,7 @@ const labels = META.labels.map(l => {
   });
   labelBox.appendChild(el);
   const pr = (PRIO[l.k] || 40) + (l.a ? Math.min(9, l.a / 9000) : 0);
-  return { name: l.n.split('|')[0], p, fl: new THREE.Vector2(tx / s * c, ty / s * c), el, k: l.k, w0: 0, h0: 0, a: 0, pr, pt: ['city', 'capital', 'town', 'peak'].includes(l.k) };
+  return { name: l.n.split('|')[0], p, fl: new THREE.Vector2(tx / s * c, ty / s * c), el, k: l.k, w0: 0, h0: 0, a: 0, pr, pt: ['city', 'capital', 'town', 'site', 'peak'].includes(l.k) };
 });
 let showLabels = true;
 function measureLabels() {
@@ -822,6 +837,7 @@ function updateLabels(W, H) {
       if (l.k === 'kingdom') vis *= 1 - THREE.MathUtils.smoothstep(kmpp, 4.0, 5.55);
       if (l.k === 'minor' || l.k === 'peak' || l.k === 'city' || l.k === 'capital') vis *= 1 - THREE.MathUtils.smoothstep(kmpp, 3.2, 4.6);
       if (l.k === 'town') vis *= 1 - THREE.MathUtils.smoothstep(kmpp, 1.7, 2.5);
+      if (l.k === 'site') vis *= 1 - THREE.MathUtils.smoothstep(kmpp, .55, .8);
       vis *= 1 - inSpace;
       w.project(camera);
       x = (w.x * 0.5 + 0.5) * W; y = (-w.y * 0.5 + 0.5) * H;
@@ -1034,7 +1050,7 @@ document.getElementById('vClose').addEventListener('click', () => { viewer.class
 }
 // Stay in orbit when focusing a settlement. No planar view is loaded.
 for (const l of labels) {
-  if(l.name!=='The Maw' && !['capital','city','town','minor','peak'].includes(l.k))continue;
+  if(l.name!=='The Maw' && !['capital','city','town','site','minor','peak'].includes(l.k))continue;
   l.click=()=>{
     if(anim || mode!=='globe')return;
     if(gpu && l.name==='The Stone Forest'){flyWonder('forest');return}

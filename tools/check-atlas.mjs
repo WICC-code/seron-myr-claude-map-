@@ -49,7 +49,7 @@ $('bMaw').click();assert(camera.position.clone().normalize().dot(U.uMaw.value)>.
 $('bScar').click();assert(camera.position.clone().normalize().dot(labels.find(l=>l.name==='The Great Scar').p)>.999999);
 $('bHighlands').click();assert(camera.position.length()>1.5);
 for(const url of Object.values(TEX)) assert(url.startsWith('data:image/') || existsSync('site/'+url),url.slice(0,80));
-assert.equal(labels.length,71);
+assert.equal(labels.length,90);
 assert.equal(PIL.length,944);
 const finish = () => {
   for(let i=0;anim && i<5;i++){anim.t0-=5000;frame();}
