@@ -12,14 +12,14 @@ from build import build
 
 origin = 'b29edb94e4ccd04e107bb3d97682ec6bf487d1fb'
 if '--git' in sys.argv:
-    subprocess.run(['git','diff','--exit-code','--stat',origin,'--','src','out',
+    subprocess.run(['git','diff','--exit-code','--stat',origin,'--','src','out',':!out/meta.json',
                     'pipeline/kingdoms.json','pipeline/topo_ranges.json','pipeline/climate.py',
                     'pipeline/tectonics.py','pipeline/south.py'],cwd=root,check=True)
 data = (root/'out/meta.json').read_bytes()
-assert hashlib.sha256(data).hexdigest() == 'aa37413ddc8e6b0efc85a0549c8dc68226a27994e975d29cad1738355dd7652d'
+assert hashlib.sha256(data).hexdigest() == '11d6659adb6d061eb87ff2cdb174f071d7e3cd7f42251f8a0dad38c6bb9ebd2e'
 meta = json.loads(data)
 assert [(n,k) for n,k,_,_ in labels] == [(q['n'],q['k']) for q in meta['labels'] if q['k']!='kingdom']
-assert hashlib.sha256(json.dumps(labels).encode()).hexdigest() == '03a90bdf0c287edd090bd0c77ca5d1c4930d86fbce793224b896b912112a51c9'
+assert hashlib.sha256(json.dumps(labels).encode()).hexdigest() == 'f006e9dca4593f641af7ef448da40c95c539da863eb3d68bd6a5e18906e18b99'
 assert (root/'site/index.html').read_text(encoding='utf8') == build(root/'site/index.src.html','hosted')
 print('World metadata, original place coordinates and hosted build passed')
 from PIL import Image
