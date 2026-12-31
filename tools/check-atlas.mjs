@@ -66,5 +66,7 @@ assert(Math.abs(camera.position.length()-1.12)<.001);
 assert(document.getElementById('viewer').classList.contains('open'));
 assert.equal(CITY_MAPS.Lyse,'maps/lyse.jpg');
 assert(existsSync('site/maps/lyse.jpg'));
+assert.equal(CITY_MAPS.Tobarwen,'maps/tobarwen.jpg');
+assert(existsSync('site/maps/tobarwen.jpg'));
 console.log('Globe assets, home, Stone Forest, and Lyse city map passed');
 `,context);
