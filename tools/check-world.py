@@ -16,7 +16,7 @@ if '--git' in sys.argv:
                     'pipeline/kingdoms.json','pipeline/topo_ranges.json','pipeline/climate.py',
                     'pipeline/tectonics.py','pipeline/south.py'],cwd=root,check=True)
 data = (root/'out/meta.json').read_bytes()
-assert hashlib.sha256(data).hexdigest() == '11d6659adb6d061eb87ff2cdb174f071d7e3cd7f42251f8a0dad38c6bb9ebd2e'
+assert hashlib.sha256(data).hexdigest() == '36867b6ce7e9b2f3bfdb6fd71b4d1959fb094062fc585023afcad2f9f34b8784'
 meta = json.loads(data)
 assert [(n,k) for n,k,_,_ in labels] == [(q['n'],q['k']) for q in meta['labels'] if q['k']!='kingdom']
 assert hashlib.sha256(json.dumps(labels).encode()).hexdigest() == 'f006e9dca4593f641af7ef448da40c95c539da863eb3d68bd6a5e18906e18b99'
@@ -31,7 +31,7 @@ for name,size in sizes.items():
 html=(root/'site/index.html').read_text(encoding='utf8')
 for token in ['#flat','unfold map','id="paper"','atlas.jpg']:
     assert token not in html.lower()
-assert 'maps/lyse.jpg' in html and 'id="bVeil" class="on locked" disabled' in html
+assert 'maps/lyse.jpg' in html and 'maps/tobarwen.jpg' in html and 'id="bVeil" class="on locked" disabled' in html
 print('Globe runtime, Lyse city map, locked Veil and four material dimensions passed')
 # Borders and water must survive any change to the elevation or materials.
 import numpy as np
